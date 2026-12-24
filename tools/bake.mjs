@@ -183,9 +183,9 @@ if (want('eyes')) add('eyes', eyeball(), { kind: 'skin' });
 const hv = { cap: 1, pcap: 1, helmet: 1, beanie: 0, hard: 1, hood: 1 }; const hatV = [{ n: [0, 0, 1], add: (x, y, z) => z > .10 ? .5 : 0, uv: (x, y) => R.hat(.5 + x / .27, .5 + (y - 1.745) / .27) }, { n: [0, 0, -1], bias: 1, add: () => .4, uv: (x, y, z) => R.hat(.06, .5 + (y - 1.745) / .27) }];
 for (const k in hairs) if (want('hair')) { const f = place(hairs[k]); for (const [l, r, t] of [['', k === 'long' || k === 'hood' ? .0036 : .0025, k === 'long' ? 4200 : 3000], ['_lo', .0075, 420]]) { const m = mesh(f, [-.15, k === 'hood' ? 1.34 : 1.42, -.23], [.15, k === 'hood' ? 1.88 : 1.83, .19], r, { tris: t, err: l ? .04 : .008 }); skin(m, [{ b: B.head, d: () => 0 }]); add('hair_' + k + l, project(m, k in hv ? hatV : [{ n: [0, 0, 1], uv: (x, y, z) => R.hair(.5 + x * 4, .5 + (y - 1.68) * 3) }]), { kind: 'skin' }) } }
 if (want('hand')) for (const [n, g, c] of [['hands', 0, 'skin'], ['gloves', .0045, 'glove']]) for (const [l, r, t] of [['', .0036, 2600], ['_lo', .008, 360]]) { const m = mesh(hands(g), [-.67, .80, -.09], [.67, 1.05, .10], r, { tris: t, err: l ? .04 : .012 }); const fl = [{ b: B.handL, d: x => -x }, { b: B.handR, d: x => x }]; skin(m, fl, .001); add(n + l, project(m, flat(c)), { kind: 'skin' }) }
-for (const k in carDefs) if (want(k)) for (const l of [0, 1]) vehicle(k + (l ? '_lo' : ''), (f => (x, y, z) => trim(f(x, y, z), y))(car(carDefs[k])), { ...carDefs[k] }, l ? 1500 : carDefs[k].tris);
-if (want('ambulance')) vehicle('ambulance', (x, y, z) => trim(amb(x, y, z), y), ambDef, 7000, .026);
-if (want('engine')) vehicle('engine', (x, y, z) => trim(eng(x, y, z), y), engDef, 9000, .029);
+for (const k in carDefs) if (want(k)) for (const l of [0, 1]) vehicle(k + (l ? '_lo' : ''), (f => (x, y, z) => trim(f(x, y, z), y))(car(carDefs[k])), { ...carDefs[k] }, l ? 1500 : Math.round(carDefs[k].tris * 1.6), l ? .024 : .017);
+if (want('ambulance')) vehicle('ambulance', (x, y, z) => trim(amb(x, y, z), y), ambDef, 11000, .019);
+if (want('engine')) vehicle('engine', (x, y, z) => trim(eng(x, y, z), y), engDef, 14000, .021);
 for (const k in props) if (want(k)) { const p = props[k]; const m = mesh(p.f, ...p.b, p.r, { tris: p.t, err: .01 }); m.col = []; for (let i = 0; i < m.pos.length; i += 3)m.col.push(...p.c(m.pos[i], m.pos[i + 1], m.pos[i + 2]).map(v => clamp(Math.round(v), 0, 255))); add(k, m, { kind: 'prop' }) }
 
 // ------------------------------------------------------------------ pack
