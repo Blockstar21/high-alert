@@ -11,6 +11,7 @@
 <meta property="og:description" content="Command from above. Zoom in. Do the work yourself.">
 <meta property="og:image" content="icons/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="icons/logo.jpg">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +34,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #loading{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(28px + var(--st)) calc(28px + var(--sr)) calc(40px + var(--sb)) calc(28px + var(--sl));background:#0d1215;color:#f3f5ef;font:500 16px/1.4 Barlow,Arial,sans-serif;transition:opacity .7s}
 #loading.gone{opacity:0;pointer-events:none}
 #loading i.tape{position:absolute;inset:0 0 auto;height:calc(12px + var(--st));background:repeating-linear-gradient(-45deg,#d6ec33 0 14px,#171c05 14px 28px)}
-#loading h1{margin:0 0 6px;font:700 clamp(52px,15vw,96px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}
+#loading h1{margin:0;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;font:700 52px/1 "Barlow Condensed",sans-serif}
+#loading h1 img{max-width:100%;max-height:calc(100vh - 170px);width:auto;height:auto;border-radius:18px}
 #loading p{margin:0 0 14px;color:#aab4b6}
 #bar{height:8px;border-radius:4px;background:#263036;overflow:hidden;max-width:520px}
 #loadFill{display:block;height:100%;width:3%;background:#d6ec33;border-radius:4px;transition:width .25s}
@@ -44,7 +46,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <canvas id="hud" aria-label="Controls and menus"></canvas>
 <div id="safe"></div>
 <div id="share"><claude-share></claude-share></div>
-<div id="loading"><i class="tape"></i><h1>High Alert</h1><p id="loadText">Opening the station doors</p><div id="bar"><i id="loadFill"></i></div></div>
+<div id="loading"><i class="tape"></i><h1><img src="icons/logo.jpg" alt="High Alert" width="1200" height="1200"></h1><p id="loadText">Opening the station doors</p><div id="bar"><i id="loadFill"></i></div></div>
 <script type="module">
 import { boot } from './js/main.js';
 boot().catch(e => { console.error(e); document.getElementById('loadText').textContent = 'Something stopped the game from loading. Reload the page to try again.'; });

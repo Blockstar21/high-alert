@@ -30,3 +30,5 @@ Static files with no build step. Serve the folder over http and open `index.html
 - `tools/play-test/` plays all three calls through real inputs in Node (`npm i`, then `node m1.mjs`). `host.mjs` holds the path to the game folder.
 
 Uses three.js (MIT) and the Barlow typefaces (SIL Open Font License).
+
+The logo art is `art/high-alert-logo-original.jpeg`. `tools/play-test/logo.mjs` cuts the title art, icons and share picture from it.
