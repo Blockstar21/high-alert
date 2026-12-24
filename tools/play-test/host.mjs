@@ -2,7 +2,7 @@
 import { createRequire } from 'module'; const require = createRequire(import.meta.url);
 import fs from 'fs'; import path from 'path';
 const createGL = require('gl'); const nc = require('@napi-rs/canvas');
-export const ROOT = new URL('../../', import.meta.url).pathname.replace(/\/$/, '');
+export const ROOT = '/root/bos';
 for (const [f, n] of [['barlow-condensed-latin-600-normal', 'Barlow Condensed'], ['barlow-condensed-latin-700-normal', 'Barlow Condensed'], ['barlow-latin-500-normal', 'Barlow'], ['barlow-latin-600-normal', 'Barlow']])
   nc.GlobalFonts.registerFromPath(`${ROOT}/fonts/${f}.woff2`, n);
 export let W = 390, H = 844; 
@@ -36,7 +36,7 @@ def('localStorage', { getItem: k => store[k] ?? null, setItem: (k, v) => { store
 win.localStorage = localStorage; def('devicePixelRatio', 1); def('innerWidth', W); def('innerHeight', H); def('addEventListener', win.addEventListener.bind(win)); def('matchMedia', win.matchMedia);
 let raf = []; def('requestAnimationFrame', f => { raf.push(f); return raf.length }); def('cancelAnimationFrame', () => {}); win.requestAnimationFrame = requestAnimationFrame;
 def('ImageData', nc.ImageData); def('Path2D', nc.Path2D); def('HTMLCanvasElement', class {}); def('OffscreenCanvas', undefined);
-def('Image', class { set src(u) { nc.loadImage(path.resolve(ROOT, u)).then(i => { this.i = i; this.width = i.width; this.height = i.height; this.onload?.() }) } }); globalThis.__wrapImage = m => m.i;
+def('Image', class { set src(u) { nc.loadImage(path.resolve(ROOT, u)).then(i => { this.i = i; this.width = i.width; this.height = i.height; this.onload?.() }).catch(() => this.onerror?.()) } }); globalThis.__wrapImage = m => m.i;
 def('fetch', async u => { const p = path.resolve(ROOT, String(u).replace(/^.*?boots-on-scene\//, '').replace(/^\.\//, '')); const b = fs.readFileSync(p); return { ok: true, headers: { get: () => null }, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), json: async () => JSON.parse(b), text: async () => String(b) } });
 export function setSize(w, h) { W = w; H = h; def('innerWidth', W); def('innerHeight', H); win.dispatch('resize'); }
 export function pump() { const r = raf; raf = []; const t = performance.now(); r.forEach(f => f(t)); }

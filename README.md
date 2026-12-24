@@ -6,7 +6,20 @@ An original 3D emergency crew game. Command fire, medic and police units over th
 - **Medic 2:** drive, find a pulse, stop bleeding, bandage, splint, CPR, oxygen, push the cot.
 - **Patrol 7:** drive, set cones, direct traffic, calm people down, move a crowd, chase, tackle, cuff.
 
-Three calls: Pileup on Fifth (day), Smoke on Mercer Row (dusk), Runaway on Harbor Road (night).
+Ten calls, each with its own place, weather and hands-on work:
+
+1. Pileup on Fifth (day)
+2. Smoke on Mercer Row (dusk)
+3. Runaway on Harbor Road (night)
+4. Cold Water at Dawn (mist on the fishing dock)
+5. Live Wire (thunderstorm)
+6. Hanging on Fuller (bright noon, five floors up)
+7. Lost in the Park (night mist, search dog)
+8. The Ticking Case (overcast, robot)
+9. Sinkhole on Dock Street (sunset)
+10. Cloud at the Ice House (snow at dusk)
+
+Call ids in `js/missions.js` and `js/missions2.js` are used by saved scores, so never change them.
 
 ## Controls
 
@@ -27,7 +40,7 @@ Static files with no build step. Serve the folder over http and open `index.html
 - `js/title.js` holds the name and city. Change the name there, in `index.html` and in `manifest.webmanifest`. Leave `SAVE_ID` alone or saved progress is lost.
 - `game-accounts/firebase-config.js` turns on sign-in once real Firebase details replace the placeholders. Until then progress is saved on the device.
 - `tools/bakeall.sh` rebuilds the sculpted models in `assets/`.
-- `tools/play-test/` plays all three calls through real inputs in Node (`npm i`, then `node m1.mjs`). `host.mjs` holds the path to the game folder.
+- `tools/play-test/` plays the calls through real inputs in Node: `npm i`, then `node any.mjs <call id>` for calls 1 and 4 to 10, `node m2.mjs` and `node m3.mjs` for the other two, `node kp2.mjs key|pad` for the hands-on moments. `pictures.mjs` retakes the call pictures and faces. `host.mjs` holds the path to the game folder.
 
 Uses three.js (MIT) and the Barlow typefaces (SIL Open Font License).
 
