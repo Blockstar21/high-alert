@@ -28,6 +28,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1215;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #safe{position:fixed;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+#share{position:fixed;z-index:3;top:calc(20px + var(--st));right:calc(14px + var(--sr));display:none;--claude-color:#f3f5ef;--claude-background:#1a2329}
+#share.on{display:block}
 #loading{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(28px + var(--st)) calc(28px + var(--sr)) calc(40px + var(--sb)) calc(28px + var(--sl));background:#0d1215;color:#f3f5ef;font:500 16px/1.4 Barlow,Arial,sans-serif;transition:opacity .7s}
 #loading.gone{opacity:0;pointer-events:none}
 #loading i.tape{position:absolute;inset:0 0 auto;height:calc(12px + var(--st));background:repeating-linear-gradient(-45deg,#d6ec33 0 14px,#171c05 14px 28px)}
@@ -41,6 +43,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <canvas id="view" aria-label="High Alert game view"></canvas>
 <canvas id="hud" aria-label="Controls and menus"></canvas>
 <div id="safe"></div>
+<div id="share"><claude-share></claude-share></div>
 <div id="loading"><i class="tape"></i><h1>High Alert</h1><p id="loadText">Opening the station doors</p><div id="bar"><i id="loadFill"></i></div></div>
 <script type="module">
 import { boot } from './js/main.js';

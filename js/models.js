@@ -2,7 +2,7 @@
 import { T, merge, lerp, clamp, damp, TAU } from './geo.js';
 import { paintPerson } from './paint.js';
 let META = null, BIN = null; const cache = {};
-export async function loadModels(base = 'assets/') { const [j, b] = await Promise.all([fetch(base + 'models.json').then(r => r.json()), fetch(base + 'models.bin').then(r => r.arrayBuffer())]); META = j; BIN = b; return j }
+export async function loadModels(base = 'assets/') { const [j, b] = await Promise.all([fetch(base + 'models.json').then(r => r.json()), fetch(base + 'models-data.json').then(r => r.json()).then(d => { const t = atob(d.data), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer })]); META = j; BIN = b; return j }
 export const meta = n => META.m[n];
 export function geo(name) {
   if (cache[name]) return cache[name]; const q = META.m[name]; if (!q) throw new Error('no model ' + name); const g = new T.BufferGeometry(), n = q.n; const p = new Uint16Array(BIN, q.p, n * 3), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; P[i] = q.mn[a] + p[i] / 65535 * (q.mx[a] - q.mn[a]) }

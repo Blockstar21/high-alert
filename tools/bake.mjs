@@ -1,4 +1,4 @@
-// Bakes every sculpted model to ../assets/models.bin + models.json.  Run: node tools/bake.mjs [name filter]
+// Bakes every sculpted model to ../assets/models-data.json + models.json.  Run: node tools/bake.mjs [name filter]
 import fs from 'fs'; import { fileURLToPath } from 'url'; import path from 'path';
 import { mesh, ell, sph, cap, rbox, cylX, cylY, poly, table, smin, smax, ss, clamp, mix, noise } from './sdf.mjs';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../assets/');
@@ -181,4 +181,4 @@ const all = {}; for (const f of fs.readdirSync(RAW).sort()) all[f.slice(0, -5)] 
 const meta = { v: 1, bones: BONES, joints: JOINT, regions: BR, m: {} }; const chunks = []; let off = 0; const push = a => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength), pad = (4 - b.length % 4) % 4; chunks.push(b, Buffer.alloc(pad)); const o = off; off += b.length + pad; return o };
 for (const k in all) { const m = all[k], n = m.pos.length / 3; const mn = [0, 1, 2].map(a => { let v = 1e9; for (let i = a; i < m.pos.length; i += 3)v = Math.min(v, m.pos[i]); return v }), mx = [0, 1, 2].map(a => { let v = -1e9; for (let i = a; i < m.pos.length; i += 3)v = Math.max(v, m.pos[i]); return v }); const q = { n, i: m.idx.length, mn, mx, kind: m.kind };
   q.p = push(Uint16Array.from(m.pos, (v, i) => Math.round((v - mn[i % 3]) / (mx[i % 3] - mn[i % 3] || 1) * 65535))); q.nr = push(Int8Array.from(m.nrm, v => Math.round(v * 127))); if (m.uv) q.uv = push(Uint16Array.from(m.uv, v => Math.round(clamp(v, 0, 1) * 65535))); if (m.si) { q.si = push(Uint8Array.from(m.si)); q.sw = push(Uint8Array.from(m.sw)) } if (m.col) q.c = push(Uint8Array.from(m.col)); q.ix = push(Uint16Array.from(m.idx)); if (n > 65535) throw k; if (m.atlas) q.atlas = m.atlas; if (m.wheels) q.wheels = m.wheels; meta.m[k] = q }
-fs.writeFileSync(OUT + 'models.bin', Buffer.concat(chunks)); fs.writeFileSync(OUT + 'models.json', JSON.stringify(meta)); console.log('bin', (off / 1024).toFixed(0), 'KB');
+fs.writeFileSync(OUT + 'models-data.json', JSON.stringify({ about: 'Sculpted meshes for js/models.js, written by tools/bake.mjs', data: Buffer.concat(chunks).toString('base64') })); fs.writeFileSync(OUT + 'models.json', JSON.stringify(meta)); console.log('bin', (off / 1024).toFixed(0), 'KB');
