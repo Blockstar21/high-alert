@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>High Alert</title>
-<meta name="claude:search" content="High Alert is a 3D emergency services game set in the made-up harbor city of Port Calder. Players command fire, medic and police crews from above, then tap a vehicle to zoom in, drive it and work the scene by hand: spray fires, force doors, carry people out, bandage, do CPR, direct traffic, chase and cuff. Ten missions, from a foggy dawn dock to a snowy ice house. Works on phones, controllers and keyboards. An emergency simulator.">
+<meta name="claude:search" content="High Alert is a 3D emergency services game set in the made-up harbor city of Port Calder. Players command fire, medic and police crews from above, then tap a vehicle to zoom in, drive it and work the scene by hand: spray fires, force doors, carry people out, bandage, do CPR, direct traffic, chase and cuff. Ten missions, from a foggy dawn dock to a snowy ice house. A Share button sends the game's public link. Works on phones, controllers and keyboards. An emergency simulator.">
 <meta name="description" content="Command fire, medic and police crews from above, then zoom in and do the work yourself.">
 <meta name="theme-color" content="#0d1215">
 <meta property="og:title" content="High Alert">
@@ -39,8 +39,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1215;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #safe{position:fixed;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
-#share{position:fixed;z-index:3;top:calc(20px + var(--st));right:calc(14px + var(--sr));display:none;--claude-color:#f3f5ef;--claude-background:#1a2329}
-#share.on{display:block}
+#shareLink{position:fixed;z-index:3;display:none;box-sizing:border-box;margin:0;padding:0 12px;border:1.5px solid #46525a;border-radius:12px;background:#0d1215;color:#f3f5ef;font:600 16px Barlow,Arial,sans-serif;text-align:center;text-overflow:ellipsis;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}
+#shareLink:focus{outline:2px solid #d6ec33;outline-offset:2px}
 #loading{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(28px + var(--st)) calc(28px + var(--sr)) calc(40px + var(--sb)) calc(28px + var(--sl));background:#0d1215;color:#f3f5ef;font:500 16px/1.4 Barlow,Arial,sans-serif;transition:opacity .7s}
 #loading.gone{opacity:0;pointer-events:none}
 #loading i.tape{position:absolute;inset:0 0 auto;height:calc(12px + var(--st));background:repeating-linear-gradient(-45deg,#d6ec33 0 14px,#171c05 14px 28px)}
@@ -55,7 +55,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <canvas id="view" aria-label="High Alert game view"></canvas>
 <canvas id="hud" aria-label="Controls and menus"></canvas>
 <div id="safe"></div>
-<div id="share"><claude-share></claude-share></div>
+<input id="shareLink" type="text" readonly tabindex="-1" aria-label="Link to High Alert" spellcheck="false">
 <div id="loading"><i class="tape"></i><h1><img src="icons/logo.jpg" alt="High Alert" width="1200" height="1200"></h1><p id="loadText">Opening the station doors</p><div id="bar"><i id="loadFill"></i></div></div>
 <script type="module">
 import { boot } from './js/main.js';

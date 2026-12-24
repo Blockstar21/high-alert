@@ -38,6 +38,7 @@ Call ids in `js/missions.js` and `js/missions2.js` are used by saved scores, so 
 Static files with no build step. Serve the folder over http and open `index.html`.
 
 - `js/title.js` holds the name and city. Change the name there, in `index.html` and in `manifest.webmanifest`. Leave `SAVE_ID` alone or saved progress is lost.
+- `LINK` in `js/title.js` is the public address the Share button sends (`js/share.js`: the phone's share sheet, then a copied link, then a screen with the link). Change it if the game moves.
 - `game-accounts/firebase-config.js` turns on sign-in once real Firebase details replace the placeholders. Until then progress is saved on the device.
 - `tools/bakeall.sh` rebuilds the sculpted models in `assets/`.
 - `tools/play-test/` plays the calls through real inputs in Node: `npm i`, then `node any.mjs <call id>` for calls 1 and 4 to 10, `node m2.mjs` and `node m3.mjs` for the other two, `node kp2.mjs key|pad` for the hands-on moments. `pictures.mjs` retakes the call pictures and faces. `host.mjs` holds the path to the game folder.
