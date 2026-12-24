@@ -1,6 +1,6 @@
 // Device saves, versioned, with sign-in saves taking over once the accounts kit is switched on.
 import { SAVE_ID, TITLE } from './title.js';
-const KEY = SAVE_ID + ':save'; const DEF = () => ({ v: 1, best: {}, xp: 0, shifts: 0, set: { snd: true, vol: .8, siren: true, gfx: 'auto', look: 1 }, seen: {} });
+const KEY = SAVE_ID + ':save'; const DEF = () => ({ v: 1, best: {}, xp: 0, shifts: 0, set: { snd: true, vol: .8, siren: true, gfx: 'auto', look: 1, feel: true }, seen: {} });
 const up = d => { const b = DEF(); if (!d || typeof d !== 'object') return b; const o = { ...b, ...d, best: { ...d.best }, seen: { ...d.seen }, set: { ...b.set, ...d.set } }; o.v = Math.max(1, d.v | 0); return o }; // new fields get defaults, old ones are never dropped
 export class Save { constructor() { Object.assign(this, this.read()) } raw() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch (_) { return null } } read() { return up(this.raw()) } data() { const d = {}; for (const k of Object.keys(this)) if (k !== 'acc' && k !== 'panel') d[k] = this[k]; return d }
   put() { const d = this.data(); try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (_) { } this.acc?.save(d, 'main') }

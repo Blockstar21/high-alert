@@ -1,17 +1,19 @@
 // Rain, snow, mist and lightning, plus wet and snowy ground for every surface in the city.
 import { T, clamp, lerp, damp, rng } from './geo.js';
 const v4 = () => ({ value: new T.Vector4(0, 0, 0, 0) }); export const WX = { uWx: v4(), uHole: v4() }, LIGHTLY = { uWx: v4(), uHole: v4() }, DRY = { uWx: v4(), uHole: v4() };
-export const bindWx = (m, s) => { const k = m.userData.dry ? DRY : m.userData.unit ? LIGHTLY : WX; s.uniforms.uWx = k.uWx; s.uniforms.uHole = k.uHole };
+const OFF = { value: 0 }; export const NEAR = { value: 0 }; // anything closer to the lens than this melts away, so lamp posts and branches never fill the screen
+export const bindWx = (m, s) => { const k = m.userData.dry ? DRY : m.userData.unit ? LIGHTLY : WX; s.uniforms.uWx = k.uWx; s.uniforms.uHole = k.uHole; s.uniforms.uNear = m.userData.unit ? OFF : NEAR };
 T.Material.prototype.onBeforeCompile = function (s) { bindWx(this, s) };
 T.ShaderChunk.normalmap_pars_fragment += `
 #ifdef STANDARD
-uniform vec4 uWx, uHole;
+uniform vec4 uWx, uHole; uniform float uNear;
 float wxH(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float wxN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(wxH(i),wxH(i+vec2(1.,0.)),f.x),mix(wxH(i+vec2(0.,1.)),wxH(i+vec2(1.,1.)),f.x),f.y); }
 #endif
 `;
 T.ShaderChunk.normal_fragment_maps += `
 #ifdef STANDARD
+ if(uNear>0.){ float nd=length(vViewPosition); if(nd<uNear&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>smoothstep(uNear*.5,uNear,nd)) discard; }
  if(uHole.w>0.||uWx.x>0.||uWx.y>0.){ vec3 wUp=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float up=dot(normal,wUp); vec3 wp=cameraPosition+(-vViewPosition)*mat3(viewMatrix);
   if(uHole.w>0.&&wp.y<.3&&wp.y>-.2){ vec2 hd=wp.xz-uHole.xy; float a=atan(hd.y,hd.x); if(length(hd)<uHole.z*(1.+.10*sin(a*3.)+.06*sin(a*7.+1.)+.035*sin(a*17.))) discard; }
   if(uWx.y>0.&&up>.5){ float n=wxN(wp.xz*.30)*.62+wxN(wp.xz*1.1)*.28+wxN(wp.xz*4.)*.10; float flatk=smoothstep(.9,.99,up)*step(wp.y,.32); float pud=smoothstep(.56,.64,n)*flatk*clamp(uWx.y*1.4-.4,0.,1.); diffuseColor.rgb*=mix(1.,.60,uWx.y); roughnessFactor=mix(roughnessFactor,roughnessFactor*.42,uWx.y); roughnessFactor=mix(roughnessFactor,.045,pud); diffuseColor.rgb*=mix(1.,.62,pud);
