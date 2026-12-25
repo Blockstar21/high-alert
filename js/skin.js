@@ -1,6 +1,6 @@
 // What makes painted people read as real up close: cloth folds and weave, soft skin light, living eyes, a mouth that moves.
 import { T, lerp, clamp, rng } from './geo.js';
-import { bindWx } from './weather.js';
+import { bindWx } from './weather.js'; import { SKY } from './gloss.js';
 export const TALK = { who: '', on: 0, pos: new T.Vector3(), has: false }; // whoever is speaking on the radio right now
 let atlas = null; const S = 1024;
 function build(REG) { // one shared map: rg = bumps, b = roughness, a = skin
@@ -22,10 +22,10 @@ function build(REG) { // one shared map: rg = bumps, b = roughness, a = skin
   const t = new T.DataTexture(D, S, S, T.RGBAFormat); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t }
 export const skinMap = REG => atlas || (atlas = build(REG));
 const EYE = 'vec2(384.,896.)/1024.';
-function patch(s) { bindWx(this, s); const u = this.userData; s.uniforms.uFace = u.face; s.uniforms.uSkin = u.skin; s.uniforms.uKnit = u.knit;
+function patch(s) { bindWx(this, s); const u = this.userData; s.uniforms.uFace = u.face; s.uniforms.uSkin = u.skin; s.uniforms.uKnit = u.knit; s.uniforms.uStreet = SKY;
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uFace;').replace('#include <begin_vertex>', `#include <begin_vertex>
  if(uFace.w>.001&&position.y>1.53&&position.y<1.5966&&position.z>.05){ float w=smoothstep(1.53,1.556,position.y)*exp(-position.x*position.x/.0012)*smoothstep(.05,.085,position.z)*uFace.w; transformed.y-=w*.0085; transformed.z-=w*.0022; }`);
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uFace; uniform vec3 uSkin; uniform float uKnit; float gSkin=0., gEye=0.;').replace('#include <map_fragment>', `
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uFace; uniform vec3 uSkin,uStreet; uniform float uKnit; float gSkin=0., gEye=0.;').replace('#include <map_fragment>', `
  vec2 ec=(vMapUv-${EYE})*16.; vec4 sampledDiffuseColor;
  if(ec.x>0.&&ec.x<1.&&ec.y>0.&&ec.y<1.){ gEye=1.; vec2 g=clamp(ec-uFace.yz,.02,.98); sampledDiffuseColor=texture2D(map,${EYE}+g/16.); float w=(ec.x-.5)*2.; float top=mix(.365+w*w*.20,.70,uFace.x), lid=smoothstep(top+.018,top-.018,ec.y); sampledDiffuseColor.rgb*=mix(.42,1.,smoothstep(top,top+.15,ec.y))*mix(1.,.62,smoothstep(.55,1.,abs(w)))*mix(1.,.72,smoothstep(.60,.72,ec.y)); vec3 lash=mix(vec3(.02,.012,.01),uSkin*.62,smoothstep(top-.03,top-.075,ec.y)); sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,lash,lid); gEye=1.-lid; }
  else { sampledDiffuseColor=texture2D(map,vMapUv); vec2 hc=vMapUv*1024.-vec2(384.,832.); if(hc.x>0.&&hc.x<64.&&hc.y>0.&&hc.y<64.){ float hx=hc.x*6.+sin(hc.y*.21)*3.+sin(hc.y*.07+hc.x*.4)*4.; float fd=1.-smoothstep(.35,1.4,fwidth(hx)); float st=fract(sin(floor(hx)*12.9898)*43758.5453), s2=fract(sin(floor(hx*.27)*78.233)*43758.5453); sampledDiffuseColor.rgb*=mix(1.,.66+.68*st,fd)*(.82+.36*s2); } vec2 mc=(vMapUv*1024.-vec2(640.,640.))/vec2(1219.,1324.); if(uFace.w>.02&&abs(mc.x)<.024&&vMapUv.y>.625&&vMapUv.x>.5&&vMapUv.x<.75){ float dy=(mc.y-.135)-.0592; float q=1.-smoothstep(.0004,.0016+.0012*uFace.w,abs(dy)); sampledDiffuseColor.rgb*=1.-q*.9*uFace.w*(1.-smoothstep(.012,.021,abs(mc.x))); } }
@@ -33,9 +33,13 @@ function patch(s) { bindWx(this, s); const u = this.userData; s.uniforms.uFace =
  { vec4 px=texture2D(normalMap,vNormalMapUv); vec3 c=diffuseColor.rgb/(dot(diffuseColor.rgb,vec3(1.))+1e-4), k=uSkin/(dot(uSkin,vec3(1.))+1e-4); float body=step(vMapUv.y,.625)+step(vMapUv.x,.375); gSkin=max(px.a,min(1.,body)*(1.-smoothstep(.018,.045,distance(c,k)))); roughnessFactor=mix(px.b,min(px.b,.56),gSkin); vec2 b=(px.xy*2.-1.)*normalScale*mix(1.,.10,gSkin*(1.-px.a)); if(gEye<.5) normal=normalize(tbn*vec3(b,sqrt(max(.01,1.-dot(b,b))))); else roughnessFactor=.07;
   vec2 hk=vMapUv*1024.-vec2(384.,640.); if(uKnit>.5&&hk.x>0.&&hk.x<128.&&hk.y>0.&&hk.y<128.){ roughnessFactor=.95; float kf=1.-smoothstep(.25,.9,fwidth(hk.x)*1.6+fwidth(hk.y)*1.6); diffuseColor.rgb*=1.-kf*.34*(.5+.5*sin(hk.x*3.2+sin(hk.y*3.6)*.9)); } }
 #include <normal_fragment_maps>`.replace('#include <normal_fragment_maps>', () => { const c = T.ShaderChunk.normal_fragment_maps, i = c.lastIndexOf('#ifdef STANDARD'); return c.slice(i) })).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
- { float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*fr*mix(vec3(.16),vec3(.18,.13,.11),gSkin)*(1.-gEye);
+ { float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.); reflectedLight.indirectDiffuse+=diffuseColor.rgb*fr*mix(vec3(.16),vec3(.18,.13,.11),gSkin)*(1.-gEye)*mix(vec3(1.),uStreet,.5);
 #if NUM_DIR_LIGHTS > 0
- float w=dot(normal,directionalLights[0].direction); float sc=smoothstep(-.45,.12,w)*(1.-smoothstep(.12,.62,w)); reflectedLight.directDiffuse+=gSkin*sc*directionalLights[0].color*diffuseColor.rgb*vec3(.070,.034,.022);
+ vec3 sL=directionalLights[0].direction, sV=normalize(vViewPosition), sC=directionalLights[0].color; float w=dot(normal,sL);
+ // light spreads under the skin: red travels furthest, so the edge of a shadow turns warm, and ears and nose glow with the sun behind them
+ vec3 wrap=max(vec3(0.),(w+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)))-max(0.,w); float back=pow(saturate(dot(sV,-normalize(sL+normal*.45))),3.)*(.35+.65*pow(1.-saturate(dot(normal,sV)),2.)); reflectedLight.directDiffuse+=gSkin*(1.-gEye)*sC*diffuseColor.rgb*(wrap*vec3(.30,.20,.17)+back*vec3(.42,.12,.06));
+ // rim: the sky's edge light, stronger on the sunny side so people stand out from the street
+ float rm=pow(1.-saturate(dot(normal,sV)),3.5)*smoothstep(-.25,.7,w+.35*dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))); reflectedLight.directSpecular+=rm*sC*(.045+diffuseColor.rgb*.10)*(1.-gEye);
 #endif
  }`) }
 export function personMaterial(map, spec, REG) { const m = new T.MeshStandardMaterial({ map, normalMap: skinMap(REG), roughness: 1, metalness: 0, emissiveMap: spec.reflect ? map.userData.em : null, emissive: spec.reflect ? 0xffffff : 0, emissiveIntensity: .12, envMapIntensity: .75 }); m.userData.face = { value: new T.Vector4(0, 0, 0, 0) }; m.userData.knit = { value: spec.hat === 'beanie' || spec.hat === 'cap' || spec.hat === 'hood' ? 1 : 0 }; m.userData.skin = { value: new T.Color(spec.skin || '#c98f6b') }; m.onBeforeCompile = patch; return m }

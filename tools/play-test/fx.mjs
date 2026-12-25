@@ -1,0 +1,4 @@
+// fx.mjs CALL tag '[[cam…]]' : GFX=high|fast|auto ; prints shader errors
+import * as P from './play.mjs';const {app,run,shot,g}=P;const [,,call,tag,views]=process.argv;if(process.env.GFX){app.save.set.gfx=process.env.GFX;app.scr.apply()}
+app.scr.play(call);run(+process.env.RUN||1.2);if(process.env.NOHUD)g.draw=()=>{};const C=g.cam;const o=g.camera;let i=0;shot(tag+'0');for(const [x,y,z,a,b,c,f=46] of JSON.parse(views||'[]')){g.camera=()=>{C.fov=f;C.clearViewOffset();C.position.set(x,y,z);C.lookAt(a,b,c);C.updateProjectionMatrix();C.updateMatrixWorld();g.world.U.uF.value.w=0;Object.assign(g.camS,{x:a,z:c});g.world.dome.position.copy(C.position);g.world.update(.03,{x:a,z:c},30)};if(app.hud.off===undefined);const t=Date.now();shot(tag+(++i));console.log(Date.now()-t,'ms')}
+console.log('level',app.fxp.level,app.fxp.ok,'errs',P.errs.length,P.errs.slice(0,3));

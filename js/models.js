@@ -1,6 +1,6 @@
 // Loads the sculpted models and builds people from them (one skinned mesh and one painted texture each).
 import { T, merge, lerp, clamp, damp, TAU } from './geo.js';
-import { paintPerson } from './paint.js'; import { personMaterial, TALK } from './skin.js';
+import { paintPerson, canvas, tex } from './paint.js'; import { personMaterial, TALK } from './skin.js';
 let META = null, BIN = null; const cache = {};
 export async function loadModels(base = 'assets/') { const [j, b] = await Promise.all([fetch(base + 'models.json').then(r => r.json()), fetch(base + 'models-data.json').then(r => r.json()).then(d => { const t = atob(d.data), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer })]); META = j; BIN = b; return j }
 export const meta = n => META.m[n];
@@ -19,13 +19,14 @@ const armRest = { L: new T.Vector3(.62, -.785, 0).normalize(), R: new T.Vector3(
 const legHinge = new T.Vector3().crossVectors(new T.Vector3(0, -1, 0), new T.Vector3(0, 0, -1)).normalize(), legRest = new T.Vector3(0, -1, 0);
 const matCache = {}; // painted people are kept for the crews and let go for everyone else when a call ends
 export function dropPeople(keep) { for (const k in matCache) { const m = matCache[k]; if (keep.has(m.userData.name)) continue; const c = m.map?.userData.c; m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); if (c) c.width = c.height = 1; delete matCache[k] } }
+let bG, bM; const blobG = () => bG ??= new T.PlaneGeometry(.95, .80).rotateX(-Math.PI / 2), blobM = () => { if (bM) return bM; const c = canvas(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(.45, 'rgba(0,0,0,.30)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return bM = new T.MeshBasicMaterial({ map: tex(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }) };
 export class Person {
   constructor(spec) {
     this.spec = spec; this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.bones = {}; const order = [], J = META.joints; const par = { spine: 'hips', chest: 'spine', neck: 'chest', head: 'neck', armL: 'chest', foreL: 'armL', handL: 'foreL', armR: 'chest', foreR: 'armR', handR: 'foreR', thighL: 'hips', shinL: 'thighL', footL: 'shinL', thighR: 'hips', shinR: 'thighR', footR: 'shinR' };
     for (const n of META.bones) { const b = new T.Bone(); b.name = n; const p = J[n], q = par[n] ? J[par[n]] : [0, 0, 0]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.bones[n] = b; order.push(b); if (par[n]) this.bones[par[n]].add(b) }
     this.hipY = J.hips[1]; const inv = order.map((b, i) => { const p = J[META.bones[i]]; return new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2]) }); this.skel = new T.Skeleton(order, inv);
     const mk = JSON.stringify(spec); this.mat = matCache[mk] || (matCache[mk] = (() => { const t = paintPerson(spec, META.regions); return personMaterial(t, spec, META.regions) })()); this.mat.userData.name = spec.name; this.mat.userData.dry = 1;
-    this.hi = new T.SkinnedMesh(pieces(spec, 0), this.mat); this.lo = new T.SkinnedMesh(pieces(spec, 1), this.mat); this.tilt.add(this.bones.hips); for (const m of [this.hi, this.lo]) { m.bind(this.skel, new T.Matrix4()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.tilt.add(m) } this.lo.visible = false; if (spec.scale) this.root.scale.setScalar(spec.scale); if (spec.headS) this.bones.head.scale.setScalar(spec.headS);
+    this.hi = new T.SkinnedMesh(pieces(spec, 0), this.mat); this.lo = new T.SkinnedMesh(pieces(spec, 1), this.mat); this.tilt.add(this.bones.hips); for (const m of [this.hi, this.lo]) { m.bind(this.skel, new T.Matrix4()); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.tilt.add(m) } this.lo.visible = false; this.blob = new T.Mesh(blobG(), blobM()); this.blob.position.y = .022; this.blob.renderOrder = 1; this.root.add(this.blob); if (spec.scale) this.root.scale.setScalar(spec.scale); if (spec.headS) this.bones.head.scale.setScalar(spec.headS);
     this.tq = {}; for (const n of META.bones) this.tq[n] = new T.Quaternion(); this.hipT = new T.Vector3(0, this.hipY, 0); this.phase = Math.random() * 9; this.seed = Math.random() * 100; this.speed = 0; this.pose = 'idle'; this.ikW = { L: 0, R: 0 }; this.ikP = { L: new T.Vector3(), R: new T.Vector3() }; this.want = { L: null, R: null }; this.lookAt = null; this.aimPitch = 0; this.k = 12; this.t = 0; this.tiltT = new T.Euler(); this.tiltY = 0; this.first = true }
   lod(far) { this.hi.visible = !far; this.lo.visible = far }
   set(n, x = 0, y = 0, z = 0) { this.tq[n].setFromEuler(eu.set(x, y, z)); return this }

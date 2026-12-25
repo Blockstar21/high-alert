@@ -1,8 +1,8 @@
 // Rain, snow, mist and lightning, plus wet and snowy ground for every surface in the city.
-import { T, clamp, lerp, damp, rng } from './geo.js';
+import { T, clamp, lerp, damp, rng } from './geo.js'; import { bindFx } from './optics.js';
 const v4 = () => ({ value: new T.Vector4(0, 0, 0, 0) }); export const WX = { uWx: v4(), uHole: v4() }, LIGHTLY = { uWx: v4(), uHole: v4() }, DRY = { uWx: v4(), uHole: v4() };
 const OFF = { value: 0 }; export const NEAR = { value: 0 }; // anything closer to the lens than this melts away, so lamp posts and branches never fill the screen
-export const bindWx = (m, s) => { const k = m.userData.dry ? DRY : m.userData.unit ? LIGHTLY : WX; s.uniforms.uWx = k.uWx; s.uniforms.uHole = k.uHole; s.uniforms.uNear = m.userData.unit ? OFF : NEAR };
+export const bindWx = (m, s) => { const k = m.userData.dry ? DRY : m.userData.unit ? LIGHTLY : WX; s.uniforms.uWx = k.uWx; s.uniforms.uHole = k.uHole; s.uniforms.uNear = m.userData.unit ? OFF : NEAR; bindFx(s) };
 T.Material.prototype.onBeforeCompile = function (s) { bindWx(this, s) };
 T.ShaderChunk.normalmap_pars_fragment += `
 #ifdef STANDARD
@@ -18,7 +18,7 @@ T.ShaderChunk.normal_fragment_maps += `
   if(uHole.w>0.&&wp.y<.3&&wp.y>-.2){ vec2 hd=wp.xz-uHole.xy; float a=atan(hd.y,hd.x); if(length(hd)<uHole.z*(1.+.10*sin(a*3.)+.06*sin(a*7.+1.)+.035*sin(a*17.))) discard; }
   if(uWx.y>0.&&up>.5){ float n=wxN(wp.xz*.30)*.62+wxN(wp.xz*1.1)*.28+wxN(wp.xz*4.)*.10; float flatk=smoothstep(.9,.99,up)*step(wp.y,.32); float pud=smoothstep(.56,.64,n)*flatk*clamp(uWx.y*1.4-.4,0.,1.); diffuseColor.rgb*=mix(1.,.60,uWx.y); roughnessFactor=mix(roughnessFactor,roughnessFactor*.42,uWx.y); roughnessFactor=mix(roughnessFactor,.045,pud); diffuseColor.rgb*=mix(1.,.62,pud);
    vec3 flatN=wUp; if(uWx.w>0.){ vec2 c=wp.xz*2.6; vec2 ci=floor(c), cf=fract(c)-.5; float h=wxH(ci); float tt=fract(uWx.z*1.3+h); vec2 o=(vec2(wxH(ci+7.),wxH(ci+13.))-.5)*.5; float dd=length(cf-o); float w=sin((dd-tt*.55)*44.)*exp(-abs(dd-tt*.55)*22.)*(1.-tt); vec2 g=normalize(cf-o+1e-4)*w*.35*uWx.w; flatN=normalize(wUp+(viewMatrix*vec4(g.x,0.,g.y,0.)).xyz); }
-   normal=normalize(mix(normal,flatN,pud)); }
+   normal=normalize(mix(normal,flatN,pud)); gPud=pud; gWet=uWx.y*flatk; }
   if(uWx.x>0.){ float n=wxN(wp.xz*.8)*.6+wxN(wp.xz*3.3)*.4; float road=1.-smoothstep(.02,.09,wp.y); float k=smoothstep(.42,.80,up+(n-.5)*.35); float slush=smoothstep(.30,.62,wxN(wp.xz*vec2(.22,.25))*.5+n*.5); k*=mix(1.,.35+.5*slush,road)*uWx.x; diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.74,.80,.88),vec3(.86,.90,.95),n),k); roughnessFactor=mix(roughnessFactor,.88,k); normal=normalize(mix(normal,normalize(normal+(viewMatrix*vec4((wxN(wp.xz*2.4)-.5)*.5,0.,(wxN(wp.xz*2.4+9.)-.5)*.5,0.)).xyz),k)); }
  }
 #endif
