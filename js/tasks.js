@@ -24,7 +24,7 @@ const ringG = new T.RingGeometry(.86, 1, 40).rotateX(-Math.PI / 2), ringM = {};
 export function ring(g, x, z, r, col) { ringM[col] ??= new T.MeshBasicMaterial({ color: col, transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }); const m = new T.Mesh(ringG, ringM[col]); m.position.set(x, groundY(x, z) + .04, z); m.scale.set(r, 1, r); m.renderOrder = 3; g.g3.add(m); return m }
 export const face = (p, x, z) => { p.h = Math.atan2(x - p.x, z - p.z) };
 // patients lie with feet at (x,z) and the head toward (-sin h, -cos h)
-export const body = (p, k, lx = 0, y = .3) => V(p.x - Math.sin(p.h) * k + Math.cos(p.h) * lx, groundY(p.x, p.z) + y, p.z - Math.cos(p.h) * k - Math.sin(p.h) * lx);
+export const body = (p, k0, lx = 0, y = .3, k = k0 * (p.p?.spec.scale > .8 ? p.p.spec.scale : 1)) => V(p.x - Math.sin(p.h) * k + Math.cos(p.h) * lx, groundY(p.x, p.z) + y, p.z - Math.cos(p.h) * k - Math.sin(p.h) * lx);
 export function patient(g, key, name, age, x, z, h, o) { const p = g.person(key, x, z, h, o.pose || 'lie'); const q = { p, key, name, age, x, z, h, hp: .85, rate: .0022, state: 'down', step: 0, ...o }; p.pain = o.pain ?? .6; p.breath = o.breath ?? 1; g.patients.push(q); q.move = (x, z, h) => { q.x = p.x = x; q.z = p.z = z; q.h = p.h = h }; return q }
 export function tickPatients(g, dt) { for (const q of g.patients) { if (q.state === 'down' || q.state === 'carried') { const m = g.units.medic; const held = m.out && g.ctrl !== m && Math.hypot(m.lead.x - q.x, m.lead.z - q.z) < 12; q.hp = Math.max(.12, q.hp - q.rate * dt * (held ? .35 : 1)) } } }
 const near = (g, p, r) => Math.hypot(g.x - p.x, g.z - p.z) < r;

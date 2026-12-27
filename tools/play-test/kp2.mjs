@@ -16,7 +16,7 @@ else if(nm==='Toss'){if(m.fly>0){hold(0);tk()}else{hold(1);tk();if(Math.abs(m.v-
 else if(nm==='Haul'){hit('act');run(.1)}else if(nm==='Trace'){tk();if(m.A&&I){const p=m.at(m.s+.04);go(I,p[0],p[1],5)}}
 else if(nm==='Order'){const w=m.seq[m.i];if(m.sel!==w)hit('right');else hit('act')}else if(nm==='Strike'||nm==='Knock')hit('act');
 else if(nm==='Saw'){if(m.heat<.35)hold(1);if(m.heat>.8)hold(0);tk()}else if(nm==='Shock'){if(m.ch>=1&&m.clear)hit('act');else tk()}
-else if(nm==='Ladder'){tk();st(Math.abs(m.da)>.03?-Math.sign(m.da)*.6:0,Math.abs(m.de)>.03?Math.sign(m.de)*.6:0);hold(m.dx>.15);on('act',m.dx<-.15)}
+else if(nm==='Ladder'){tk();st(Math.abs(m.da)>.012?-Math.sign(m.da)*.6:0,Math.abs(m.de)>.012?Math.sign(m.de)*.6:0);hold(m.dx>.15);on('act',m.dx<-.15)}
 else if(nm==='Climb'){hit(m.side?'right':'left')}else if(nm==='Lower'){hold(!(m.warn&&m.v>m.lim*.75));tk()}
 else if(nm==='Steer'){const e=m.c(m.t+.1)-m.x;st(Math.abs(e)>.06?Math.sign(e):0,0);tk()}else if(nm==='Puff'){if(m.ph<.35&&!m.lock)hit('act');else tk()}
 else if(nm==='Eyes'){if(m.ask){st(0,0);run(.4);hit('act')}else{tk();if(m.E&&m.it){const e=m.E[m.s[0]>=1?1:0];go(m.it,e[0],e[1])}}}

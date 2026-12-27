@@ -1,0 +1,7 @@
+// how close working hands come to their marks: reach.mjs outdir
+import * as H from './host.mjs';import fs from 'fs';const P=await import('./play.mjs');const {app,run,shot,g}=P;const TK=await import(H.ROOT+'/js/tasks.js');const S=await import('fs');
+app.scr.play('fifth');run(1.2);const q=g.people.find(p=>p.spec.name==='Marcus'),l=g.units.medic.lead,C=g.cam;g.take('medic');run(.6);if(!g.units.medic.out)g.getOut(g.units.medic);run(1);g.leave?.(true);run(.3);
+const rows=[['pulse',1.46,.05,.24,null],['press',.62,.10,.25,[.58,.12,.27]],['wrap',.66,.10,.27,[.60,.02,.22]],['splint',.40,.16,.22,[.26,.16,.22]],['collar',1.50,.10,.22,[1.50,-.09,.22]],['cpr',1.26,0,.29,[1.27,.015,.31]]];
+const F=g.camera;for(const [n,k,x,y,b] of rows){const c=TK.body(q,k<.5?.4:k>1?1.1:.62,.62,0);l.x=c.x;l.z=c.z;const m=TK.body(q,k,0,0);l.h=Math.atan2(m.x-l.x,m.z-l.z);l.root.position.set(l.x,l.root.position.y,l.z);l.pose=n==='cpr'?'cpr':'kneel';l.speed=0;l.want.R=TK.body(q,k,x,y);l.want.L=b?TK.body(q,...b):null;const kp=[l.x,l.z,l.h];for(let i=0;i<40;i++){[l.x,l.z,l.h]=kp;run(1/30)}
+const d=s=>l.want[s]?l.hand(s).distanceTo(l.want[s]).toFixed(3):'-';console.log(n,'R',d('R'),'L',d('L'),'lean',l.rl?.toFixed(2));g.camera=()=>{C.fov=36;C.clearViewOffset();C.position.set(m.x+Math.sin(q.h-1.2)*1.2,1.7,m.z+Math.cos(q.h-1.2)*1.2);C.lookAt(m.x,.35,m.z);C.updateProjectionMatrix();C.updateMatrixWorld()};shot('../tmp/'+(process.argv[2]||'a1')+'/reach_'+n);g.camera=F}
+process.exit()
